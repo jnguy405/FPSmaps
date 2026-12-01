@@ -217,18 +217,23 @@ public class MapUI : MonoBehaviour
     // CONTROLS
 
     // whole-number slider, rounded so it snaps to integers
-    // box width range in cells, then low and tall heights as a share of the wall height
+    // boxes per room, box width range in cells, then low and tall heights as a share of the wall height
     // rebuilds only when a value actually moved
     void DrawCoverSliders()
     {
         var c = map.coverSize;
+        int minPerRoom = IntSlider("Boxes per room min", c.minPerRoom, 0, 8);
+        int maxPerRoom = IntSlider("Boxes per room max", c.maxPerRoom, 0, 8);
         int minWidth = IntSlider("Box width min", c.minWidth, 1, 4);
         int maxWidth = IntSlider("Box width max", c.maxWidth, 1, 4);
         float low = FloatSlider("Low box height", c.lowHeight, 0.1f, 1f);
         float tall = FloatSlider("Tall box height", c.tallHeight, 0.1f, 1f);
-        if (minWidth == c.minWidth && maxWidth == c.maxWidth && Mathf.Approximately(low, c.lowHeight) && Mathf.Approximately(tall, c.tallHeight))
+        if (minPerRoom == c.minPerRoom && maxPerRoom == c.maxPerRoom && minWidth == c.minWidth && maxWidth == c.maxWidth
+            && Mathf.Approximately(low, c.lowHeight) && Mathf.Approximately(tall, c.tallHeight))
             return;
 
+        c.minPerRoom = minPerRoom;
+        c.maxPerRoom = maxPerRoom;
         c.minWidth = minWidth;
         c.maxWidth = maxWidth;
         c.lowHeight = low;

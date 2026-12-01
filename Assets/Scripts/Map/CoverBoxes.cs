@@ -28,11 +28,16 @@ public class CoverSettings
     [Tooltip("Tall box height as a share of the wall height. At 3 unit walls, 0.67 is 2 units: blocks sight while standing.")]
     [Range(0.1f, 1f)] public float tallHeight = 2f / 3f;
 
+    [Tooltip("Fewest and most boxes in each room. Bigger rooms get more within this range, and a room too small to fit them all gets fewer.")]
+    [Range(0, 8)] public int minPerRoom = 1;
+    [Range(0, 8)] public int maxPerRoom = 6;
+
     // keeps each pair in order, so the smallest is never bigger than the largest
     public void Validate()
     {
         maxWidth = Mathf.Max(maxWidth, minWidth);
         tallHeight = Mathf.Max(tallHeight, lowHeight);
+        maxPerRoom = Mathf.Max(maxPerRoom, minPerRoom);
     }
 }
 
@@ -46,8 +51,8 @@ public static class CoverBoxes
     // one cell is wide enough for the player capsule (0.7 across) to walk through, and most rooms are only 5 to 9 cells wide
     const int Gap = 1;
 
-    // roughly one box per this many room cells, capped per room
-    const int CellsPerBox = 30, MaxPerRoom = 6;
+    // roughly one box per this many room cells, kept within the per room range
+    const int CellsPerBox = 30;
 
     public static List<CoverBox> Place(MapPlan plan, int corridorWidth, float wallHeight, CoverSettings size)
     {
@@ -80,7 +85,7 @@ public static class CoverBoxes
             if (door.room == room) taken.Add(Grow(new RectInt(door.cell, new Vector2Int(corridorWidth, corridorWidth)), Gap));
 
         // a fixed number of tries, so crowded rooms just end up with fewer boxes
-        int target = Mathf.Clamp(rect.width * rect.height / CellsPerBox, 1, MaxPerRoom);
+        int target = Mathf.Clamp(rect.width * rect.height / CellsPerBox, size.minPerRoom, size.maxPerRoom);
         for (int attempt = 0, placed = 0; attempt < target * 12 && placed < target; attempt++)
         {
             // each side anywhere in the width range, and half the boxes low, half tall
