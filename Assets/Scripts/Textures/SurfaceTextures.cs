@@ -5,9 +5,10 @@ using UnityEngine;
 // new kinds take an unused number
 public enum SurfaceKind { Sandstone = 1, SandstoneTiles = 3, Concrete = 4 }
 
-// Assigned: the floor and wall materials as they are, Fixed: the chosen noise textures,
-// RandomFromSeed: picked from the seed, together with any extra materials passed in
-public enum SurfaceMode { Assigned, Fixed, RandomFromSeed }
+// Greybox: flat grey everywhere,
+// WallTextures / FloorTextures: that surface gets a noise texture picked from the seed (with any extra materials),
+// the other stays greybox, AllTextures: both surfaces get one
+public enum SurfaceMode { Greybox, WallTextures, FloorTextures, AllTextures }
 
 // noise textures for map surfaces, drawn in code so they need no image files
 // sandstone tiles repeat every 2 world units at the default uvScale, chalky sandstone and concrete every 4,
@@ -44,7 +45,7 @@ public static class SurfaceTextures
     public static float TileScale(SurfaceKind kind) => 256f / SizeOf(kind);
 
     // which kinds suit floors and walls when picking at random
-    // (the sandstone tiles read as wood planks from floor level, so they're only used when picked in Fixed mode)
+    // (the sandstone tiles read as wood planks from floor level, so they're left out)
     public static readonly SurfaceKind[] FloorKinds = { SurfaceKind.Concrete };
     public static readonly SurfaceKind[] WallKinds = { SurfaceKind.Sandstone };
 

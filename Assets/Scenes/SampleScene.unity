@@ -644,11 +644,8 @@ MonoBehaviour:
   uvScale: 0.5
   floorMaterial: {fileID: 2100000, guid: 98cf2139288551f4f9375b956bb894b2, type: 2}
   wallMaterial: {fileID: 2100000, guid: 27f920c178dbec147a774b8736230506, type: 2}
-  ceilingMaterial: {fileID: 2100000, guid: 27f920c178dbec147a774b8736230506, type: 2}
   roleTint: 0.4
-  surfaceMode: 2
-  floorSurface: 4
-  wallSurface: 1
+  surfaceMode: 0
   extraFloorMaterials: []
   extraWallMaterials: []
   spawnPlayerInMap: 1

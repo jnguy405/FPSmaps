@@ -30,17 +30,15 @@ public class baseMap : MonoBehaviour
     public bool buildWallBlocks = true;
     [Tooltip("Texture repeats per world unit.")]
     public float uvScale = 0.5f;
+    [Tooltip("Base materials every surface is copied from, so the map keeps their shader.")]
     public Material floorMaterial;
     public Material wallMaterial;
-    public Material ceilingMaterial;
     [Tooltip("How strongly spawn, mid and site floors are tinted with their role color.")]
     [Range(0f, 1f)] public float roleTint = 0.4f;
 
     [Header("Surfaces")]
-    [Tooltip("Assigned: the materials above as they are. Fixed: the noise textures chosen below. Random: picked from the seed, together with any extra materials.")]
-    public SurfaceMode surfaceMode = SurfaceMode.RandomFromSeed;
-    public SurfaceKind floorSurface = SurfaceKind.Concrete;
-    public SurfaceKind wallSurface = SurfaceKind.Sandstone;
+    [Tooltip("Greybox: flat grey. Wall/Floor Textures: that surface gets a noise texture picked from the seed, the other stays greybox. All Textures: both do.")]
+    public SurfaceMode surfaceMode = SurfaceMode.Greybox;
     [Tooltip("Your own materials, added to the random pick alongside the noise textures.")]
     public Material[] extraFloorMaterials;
     public Material[] extraWallMaterials;
@@ -138,7 +136,6 @@ public class baseMap : MonoBehaviour
     {
         if (floorMaterial == null) floorMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Floor.mat");
         if (wallMaterial == null) wallMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Wall.mat");
-        if (ceilingMaterial == null) ceilingMaterial = wallMaterial;
     }
 #endif
 
@@ -274,12 +271,11 @@ public class baseMap : MonoBehaviour
         }
         else HidePart(root, "Wall Blocks");
 
-        // the ceiling matches the walls unless the assigned materials are in use
+        // the ceiling matches the walls
         if (buildCeiling)
         {
-            var ceiling = surfaceMode == SurfaceMode.Assigned ? ceilingMaterial : wallSource;
             MapMeshBuilder.BuildCeiling(Layout, cellSize, wallHeight, uvScale, EnsureMesh(ref ceilingMesh, "Map Ceiling"));
-            SetupPart(root, "Ceiling", ceilingMesh, new[] { ceiling }, true).SetActive(true);
+            SetupPart(root, "Ceiling", ceilingMesh, new[] { wallSource }, true).SetActive(true);
         }
         else HidePart(root, "Ceiling");
     }
@@ -329,27 +325,41 @@ public class baseMap : MonoBehaviour
         Tint(wallTopMaterial, wallSource, Color.black, 0.45f);
     }
 
-    // picks this build's floor and wall: the assigned materials, the fixed noise textures,
-    // or a pick from the seed out of the noise textures plus any extra materials
+    // picks this build's floor and wall: flat greybox, or a noise texture picked from the seed
+    // on the floor, the walls or both, with greybox on whatever isn't textured
     void PickSurfaces()
     {
-        floorSource = floorMaterial;
-        wallSource = wallMaterial;
-        SurfaceSummary = "Assigned materials";
-        if (surfaceMode == SurfaceMode.Assigned) return;
-
         // its own rng off the seed, so the pick is repeatable and never changes the layout
+        // both picks are always drawn, so a surface's pick doesn't depend on the mode
         var rng = new System.Random(unchecked(seed ^ 0x5F7A3));
-        var floor = surfaceMode == SurfaceMode.Fixed
-            ? new SurfaceChoice(floorSurface)
-            : SurfaceChoice.Pick(rng, SurfaceTextures.FloorKinds, extraFloorMaterials);
-        var wall = surfaceMode == SurfaceMode.Fixed
-            ? new SurfaceChoice(wallSurface)
-            : SurfaceChoice.Pick(rng, SurfaceTextures.WallKinds, extraWallMaterials);
+        var floor = SurfaceChoice.Pick(rng, SurfaceTextures.FloorKinds, extraFloorMaterials);
+        var wall = SurfaceChoice.Pick(rng, SurfaceTextures.WallKinds, extraWallMaterials);
 
-        floorSource = SurfaceMaterial(floor, floorMaterial);
-        wallSource = SurfaceMaterial(wall, wallMaterial);
-        SurfaceSummary = $"{floor.Name} floor, {wall.Name} walls";
+        bool texturedFloor = surfaceMode == SurfaceMode.FloorTextures || surfaceMode == SurfaceMode.AllTextures;
+        bool texturedWalls = surfaceMode == SurfaceMode.WallTextures || surfaceMode == SurfaceMode.AllTextures;
+        floorSource = texturedFloor ? SurfaceMaterial(floor, floorMaterial) : GreyboxMaterial(floorMaterial, GreyboxFloor);
+        wallSource = texturedWalls ? SurfaceMaterial(wall, wallMaterial) : GreyboxMaterial(wallMaterial, GreyboxWall);
+        SurfaceSummary = !texturedFloor && !texturedWalls ? "Greybox"
+            : $"{(texturedFloor ? floor.Name : "Greybox")} floor, {(texturedWalls ? wall.Name : "greybox")} walls";
+    }
+
+    // flat greybox colors, the same as the default floor and wall materials
+    static readonly Color GreyboxFloor = new Color(0.45f, 0.45f, 0.48f);
+    static readonly Color GreyboxWall = new Color(0.75f, 0.73f, 0.7f);
+
+    // a copy of the template with its texture removed and a flat grey color,
+    // so greybox stays grey even when other materials are assigned
+    Material GreyboxMaterial(Material template, Color color)
+    {
+        if (template == null) return null;
+
+        var m = new Material(template) { name = "Greybox", hideFlags = HideFlags.DontSave };
+        foreach (var prop in new[] { "_BaseMap", "_MainTex" })
+            if (m.HasProperty(prop)) m.SetTexture(prop, null);
+        foreach (var prop in new[] { "_BaseColor", "_Color" })
+            if (m.HasProperty(prop)) m.SetColor(prop, color);
+        generatedSurfaces.Add(m);
+        return m;
     }
 
     // a passed-in material is used as it is, plain keeps the template, and a noise kind gets a copy

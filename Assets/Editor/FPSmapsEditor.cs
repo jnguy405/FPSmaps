@@ -159,7 +159,6 @@ public static class FPSmapsSceneSetup
         var generator = map.AddComponent<baseMap>();
         generator.floorMaterial = floorMat;
         generator.wallMaterial = wallMat;
-        generator.ceilingMaterial = wallMat;
         Undo.RegisterCreatedObjectUndo(map, "Create BSP Map");
 
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
