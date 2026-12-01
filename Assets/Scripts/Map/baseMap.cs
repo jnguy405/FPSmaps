@@ -78,6 +78,7 @@ public class baseMap : MonoBehaviour
 
     Texture2D overlayTexture;
     bool overlayDirty = true;   // set when the layout changes so the minimap redraws once
+    string seedText, hashText, roomsText, summaryText;   // info box lines, rebuilt with the minimap
     string statusMessage;
     float statusUntil;
     GUIStyle rightAligned;
@@ -88,6 +89,7 @@ public class baseMap : MonoBehaviour
     List<CoverBox> cover = new List<CoverBox>();
     Material[] floorMaterials;      // tinted copies made at runtime, never saved
     Material wallTopMaterial;
+    Material coverMaterial;   // the Prop material, or a generated orange one (freed with generatedSurfaces)
     Material floorSource, wallSource;                        // the floor and wall this build uses
     readonly List<Material> generatedSurfaces = new List<Material>();   // noise-textured copies, never saved
 
@@ -129,6 +131,9 @@ public class baseMap : MonoBehaviour
         if (ui == null) ui = gameObject.AddComponent<MapUI>();
         designer = GetComponent<DesignerCamera>();
         if (designer == null) designer = gameObject.AddComponent<DesignerCamera>();
+
+        // draw the rest of the surface textures in the background, so N and the Surfaces button never stall on one
+        StartCoroutine(SurfaceTextures.PreloadTextures());
     }
 
     // called whenever a value changes in the inspector
@@ -166,7 +171,7 @@ public class baseMap : MonoBehaviour
     {
         Plan = MapConstraintSolver.Solve(seed, settings, constraints);
         overlayDirty = true;
-        BuildGeometry();
+        BuildGeometry(true);
     }
 
     public void Generate(int newSeed)
@@ -268,12 +273,13 @@ public class baseMap : MonoBehaviour
     // 3D BUILD FROM THE 2D LAYOUT
 
     // rebuilds only the meshes, e.g. after the wall height changes, without solving the map again
-    public void RebuildGeometry()
+    // refreshMaterials remakes the surfaces too, only needed when the surface mode or materials change
+    public void RebuildGeometry(bool refreshMaterials = false)
     {
-        if (Layout != null) BuildGeometry();
+        if (Layout != null) BuildGeometry(refreshMaterials);
     }
 
-    void BuildGeometry()
+    void BuildGeometry(bool refreshMaterials)
     {
         // all generated parts live under one child so they're easy to find, hide or replace
         var root = GetOrCreateChild(transform, GeneratedRootName);
@@ -284,7 +290,9 @@ public class baseMap : MonoBehaviour
         cover = build3D && buildCover ? CoverBoxes.Place(Plan, settings.corridorWidth, wallHeight, coverSize) : new List<CoverBox>();
         overlayDirty = true;
         if (!build3D) return;
-        RefreshMaterials();
+
+        // the same materials keep working for new meshes, so they're only remade when asked or missing
+        if (refreshMaterials || floorMaterials == null) RefreshMaterials();
 
         // fill the meshes from the grid, then hook them up to renderers and colliders
         var groups = FloorGroups();
@@ -314,7 +322,6 @@ public class baseMap : MonoBehaviour
         // hidden when no box fit, since a collider can't use an empty mesh
         if (cover.Count > 0)
         {
-            var coverMaterial = propMaterial != null ? propMaterial : GreyboxMaterial(floorMaterial, CoverOrange);
             MapMeshBuilder.BuildBoxes(cover, cellSize, uvScale, EnsureMesh(ref coverMesh, "Map Cover"));
             SetupPart(root, "Cover", coverMesh, new[] { coverMaterial }, true).SetActive(true);
         }
@@ -364,6 +371,9 @@ public class baseMap : MonoBehaviour
         // wall tops a bit darker than the walls, so outlines read clearly from above
         wallTopMaterial = Copy(wallSource);
         Tint(wallTopMaterial, wallSource, Color.black, 0.45f);
+
+        // cover boxes keep their own color in every surface mode
+        coverMaterial = propMaterial != null ? propMaterial : GreyboxMaterial(floorMaterial, CoverOrange);
     }
 
     // picks this build's floor and wall: flat greybox, or a noise texture picked from the seed
@@ -486,6 +496,7 @@ public class baseMap : MonoBehaviour
         }
         if (wallTopMaterial != null) SafeDestroy(wallTopMaterial);
         wallTopMaterial = null;
+        coverMaterial = null;   // a generated one is destroyed with generatedSurfaces below
 
         // the textures themselves stay cached in SurfaceTextures, only the material copies go
         foreach (var m in generatedSurfaces)
@@ -621,6 +632,12 @@ public class baseMap : MonoBehaviour
 
         overlayTexture.SetPixels(pixels);
         overlayTexture.Apply();   // uploads the pixels to the GPU
+
+        // the info box text only changes with the map, so it's built here instead of every frame
+        seedText = $"Seed {seed}";
+        hashText = $"Hash {Plan.Hash:X8}";
+        roomsText = $"{Layout.rooms.Count} rooms, {Layout.reachableRooms} reachable";
+        summaryText = ConstraintSummary();
         overlayDirty = false;
     }
 
@@ -695,12 +712,12 @@ public class baseMap : MonoBehaviour
         GUI.Box(box, GUIContent.none, MapStyle.PanelBox);
         var line = new Rect(box.x + 10f, box.y + 8f, box.width - 20f, 20f);
 
-        GUI.Label(line, $"Seed {seed}", MapStyle.Label);
-        GUI.Label(line, $"Hash {Plan.Hash:X8}", RightAligned(MapStyle.Small));
+        GUI.Label(line, seedText, MapStyle.Label);
+        GUI.Label(line, hashText, RightAligned(MapStyle.Small));
         line.y += 20f;
-        GUI.Label(line, $"{Layout.rooms.Count} rooms, {Layout.reachableRooms} reachable", MapStyle.Small);
+        GUI.Label(line, roomsText, MapStyle.Small);
         line.y += 18f;
-        GUI.Label(line, ConstraintSummary(), MapStyle.OkLabel);
+        GUI.Label(line, summaryText, MapStyle.OkLabel);
         line.y += 24f;
         DrawLegend(line);
         line.y += 22f;
@@ -715,20 +732,22 @@ public class baseMap : MonoBehaviour
         }
     }
 
+    // legend entries, made once rather than every frame
+    static readonly (string name, Color color)[] LegendItems =
+    {
+        ("ATK", MapStyle.Attacker), ("DEF", MapStyle.Defender), ("MID", MapStyle.Mid),
+        ("Site", MapStyle.Site), ("Room", MapStyle.Room), ("Hall", MapStyle.Corridor)
+    };
+
     // color chip and name for each kind of area, spread evenly across one row
     void DrawLegend(Rect row)
     {
-        var items = new (string name, Color color)[]
-        {
-            ("ATK", MapStyle.Attacker), ("DEF", MapStyle.Defender), ("MID", MapStyle.Mid),
-            ("Site", MapStyle.Site), ("Room", MapStyle.Room), ("Hall", MapStyle.Corridor)
-        };
-        float slot = row.width / items.Length;
-        for (int i = 0; i < items.Length; i++)
+        float slot = row.width / LegendItems.Length;
+        for (int i = 0; i < LegendItems.Length; i++)
         {
             float x = row.x + i * slot;
-            MapStyle.Fill(new Rect(x, row.y + 4f, 10f, 10f), items[i].color);
-            GUI.Label(new Rect(x + 13f, row.y, slot - 13f, 18f), items[i].name, MapStyle.Small);
+            MapStyle.Fill(new Rect(x, row.y + 4f, 10f, 10f), LegendItems[i].color);
+            GUI.Label(new Rect(x + 13f, row.y, slot - 13f, 18f), LegendItems[i].name, MapStyle.Small);
         }
     }
 

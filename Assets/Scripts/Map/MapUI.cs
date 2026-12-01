@@ -15,6 +15,7 @@ public class MapUI : MonoBehaviour
     string seedText;
     Vector2 panelScroll;
     bool open;
+    bool rebuildPending;   // a view slider moved, rebuilt once the mouse lets go
 
     public bool IsOpen => open;
 
@@ -93,6 +94,14 @@ public class MapUI : MonoBehaviour
         DrawReport();
         GUILayout.EndScrollView();
         GUILayout.EndArea();
+
+        // hotControl is held while a slider is being dragged, so the map rebuilds once on release
+        // instead of re-cooking every collider on each tick of the drag
+        if (rebuildPending && GUIUtility.hotControl == 0)
+        {
+            rebuildPending = false;
+            map.RebuildGeometry();
+        }
     }
 
     void DrawSeedRow()
@@ -150,7 +159,7 @@ public class MapUI : MonoBehaviour
         if (!Mathf.Approximately(height, map.wallHeight))
         {
             map.wallHeight = height;
-            map.RebuildGeometry();
+            rebuildPending = true;
         }
         map.showOverlay = GUILayout.Toggle(map.showOverlay, " Show minimap  [M]", MapStyle.Toggle, GUILayout.Height(26f));
 
@@ -167,7 +176,7 @@ public class MapUI : MonoBehaviour
         if (GUILayout.Button($"Surfaces: {map.surfaceMode}", MapStyle.Button, GUILayout.Height(28f)))
         {
             map.surfaceMode = (SurfaceMode)(((int)map.surfaceMode + 1) % 4);
-            map.RebuildGeometry();
+            map.RebuildGeometry(true);
         }
         GUILayout.Label(map.SurfaceSummary, MapStyle.Small);
     }
@@ -240,7 +249,7 @@ public class MapUI : MonoBehaviour
         c.lowHeight = low;
         c.tallHeight = tall;
         c.Validate();
-        map.RebuildGeometry();
+        rebuildPending = true;
     }
 
     int IntSlider(string label, int value, int min, int max)

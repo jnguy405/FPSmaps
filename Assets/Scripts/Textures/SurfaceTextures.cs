@@ -1,4 +1,6 @@
+using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // the numbers are fixed on purpose: the inspector stores kinds by number, and each texture's noise seed comes from it
@@ -68,26 +70,96 @@ public static class SurfaceTextures
         _ => "Sandstone tiles"
     };
 
+    // true if this texture was already drawn
+    static bool IsCached(SurfaceKind kind, int variant)
+    {
+        Texture2D tex;
+        if (cache.TryGetValue((kind, variant), out tex) && tex != null) return true;
+        return false;
+    }
+
     // the texture for a kind and variant, drawn the first time it's asked for
     public static Texture2D Get(SurfaceKind kind, int variant)
     {
-        if (cache.TryGetValue((kind, variant), out var tex) && tex != null) return tex;
+        if (IsCached(kind, variant)) return cache[(kind, variant)];
 
-        int seed = (int)kind * 1000 + variant, size = SizeOf(kind);
-        var pixels = new Color32[size * size];
+        int size = SizeOf(kind);
+        Color32[] pixels = new Color32[size * size];
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // WebGL can't use threads, so draw one row at a time
         for (int y = 0; y < size; y++)
+            DrawRow(kind, variant, pixels, y);
+#else
+        // each row doesn't depend on the others, so draw them on all cpu cores at once
+        Parallel.For(0, size, y => DrawRow(kind, variant, pixels, y));
+#endif
+
+        return Store(kind, variant, pixels);
+    }
+
+    // draws all the textures ahead of time so a new map doesn't freeze while it waits for one
+    // runs as a coroutine and stops for the frame after about 4ms of work
+    public static IEnumerator PreloadTextures()
+    {
+        float frameBudget = 0.004f;   // in seconds
+        float frameStart = Time.realtimeSinceStartup;
+
+        // every kind the seed can pick, walls and floors
+        List<SurfaceKind> kinds = new List<SurfaceKind>();
+        kinds.AddRange(WallKinds);
+        kinds.AddRange(FloorKinds);
+
+        foreach (SurfaceKind kind in kinds)
         {
-            for (int x = 0; x < size; x++)
+            for (int variant = 0; variant < Variants; variant++)
             {
-                float u = (x + 0.5f) / size, v = (y + 0.5f) / size;
-                pixels[y * size + x] = kind == SurfaceKind.Sandstone ? ChalkySandstone(u, v, seed)
-                    : kind == SurfaceKind.Gravel ? Gravel(u, v, seed)
-                    : kind == SurfaceKind.Sand ? Sand(u, v, seed)
-                    : SandstoneTiles(u, v, seed);
+                if (IsCached(kind, variant)) continue;
+
+                int size = SizeOf(kind);
+                Color32[] pixels = new Color32[size * size];
+                for (int y = 0; y < size; y++)
+                {
+                    DrawRow(kind, variant, pixels, y);
+
+                    // out of time for this frame, wait for the next one
+                    if (Time.realtimeSinceStartup - frameStart > frameBudget)
+                    {
+                        yield return null;
+                        frameStart = Time.realtimeSinceStartup;
+                    }
+                }
+
+                // Get might have drawn this one already while we were working on it
+                if (!IsCached(kind, variant)) Store(kind, variant, pixels);
             }
         }
+    }
 
-        tex = new Texture2D(size, size, TextureFormat.RGBA32, true)
+    // fills in one row of pixels for a texture
+    static void DrawRow(SurfaceKind kind, int variant, Color32[] pixels, int y)
+    {
+        int seed = (int)kind * 1000 + variant;
+        int size = SizeOf(kind);
+        for (int x = 0; x < size; x++)
+        {
+            float u = (x + 0.5f) / size;
+            float v = (y + 0.5f) / size;
+
+            Color color;
+            if (kind == SurfaceKind.Sandstone) color = ChalkySandstone(u, v, seed);
+            else if (kind == SurfaceKind.Gravel) color = Gravel(u, v, seed);
+            else if (kind == SurfaceKind.Sand) color = Sand(u, v, seed);
+            else color = SandstoneTiles(u, v, seed);
+            pixels[y * size + x] = color;
+        }
+    }
+
+    // uploads drawn pixels as a mipmapped, tiling texture and caches it
+    static Texture2D Store(SurfaceKind kind, int variant, Color32[] pixels)
+    {
+        int size = SizeOf(kind);
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, true)
         {
             name = $"{Name(kind)} {variant}",
             hideFlags = HideFlags.HideAndDontSave,

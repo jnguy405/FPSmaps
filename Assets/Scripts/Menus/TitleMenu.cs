@@ -15,6 +15,9 @@ public class TitleMenu : MonoBehaviour
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
+        // start drawing the surface textures while the title is up, the cache carries over into the map scene
+        StartCoroutine(SurfaceTextures.PreloadTextures());
     }
 
     public void Create()
