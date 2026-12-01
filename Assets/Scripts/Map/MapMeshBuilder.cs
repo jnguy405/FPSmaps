@@ -62,20 +62,50 @@ public static class MapMeshBuilder
         var cells = new List<Vector2Int>(WallCells(layout));
         var blocks = new HashSet<Vector2Int>(cells);
         var data = new MeshData(2);
+
+        // outer faces only where the neighbor is neither floor nor another block
+        AddBlocks(data, cells, c => IsOpen(layout, blocks, c.x, c.y), cellSize, height, uvScale, 0, 1);
+        data.Apply(mesh);
+    }
+
+    // cover boxes are built like wall blocks: one solid block per cell at the box's own height,
+    // with sides only on the box's outer edge
+    public static void BuildBoxes(List<CoverBox> boxes, float cellSize, float uvScale, Mesh mesh)
+    {
+        var data = new MeshData(1);
+        foreach (var box in boxes)
+        {
+            var rect = box.rect;
+            AddBlocks(data, CellsIn(rect), c => !rect.Contains(c), cellSize, box.height, uvScale, 0, 0);
+        }
+        data.Apply(mesh);
+    }
+
+    // a solid block on each cell: a flat top at height, and a side wherever isOpen says the neighbor is open
+    // sides face outward, away from the block, and there's no bottom since blocks sit on the ground
+    static void AddBlocks(MeshData data, IEnumerable<Vector2Int> cells, Func<Vector2Int, bool> isOpen,
+        float cellSize, float height, float uvScale, int topSubmesh, int sideSubmesh)
+    {
         foreach (var cell in cells)
         {
-            AddFlatQuad(data, cell, cellSize, height, uvScale, true, 0);
+            AddFlatQuad(data, cell, cellSize, height, uvScale, true, topSubmesh);
 
-            // outer faces only where the neighbor is neither floor nor another block
             int x = cell.x, z = cell.y;
             float x0 = x * cellSize, x1 = (x + 1) * cellSize;
             float z0 = z * cellSize, z1 = (z + 1) * cellSize;
-            if (IsOpen(layout, blocks, x - 1, z)) AddWall(data, new Vector3(x0, 0f, z0), new Vector3(x0, 0f, z1), Vector3.left, height, uvScale, 1);
-            if (IsOpen(layout, blocks, x + 1, z)) AddWall(data, new Vector3(x1, 0f, z0), new Vector3(x1, 0f, z1), Vector3.right, height, uvScale, 1);
-            if (IsOpen(layout, blocks, x, z - 1)) AddWall(data, new Vector3(x0, 0f, z0), new Vector3(x1, 0f, z0), Vector3.back, height, uvScale, 1);
-            if (IsOpen(layout, blocks, x, z + 1)) AddWall(data, new Vector3(x0, 0f, z1), new Vector3(x1, 0f, z1), Vector3.forward, height, uvScale, 1);
+            if (isOpen(new Vector2Int(x - 1, z))) AddWall(data, new Vector3(x0, 0f, z0), new Vector3(x0, 0f, z1), Vector3.left, height, uvScale, sideSubmesh);      // west side
+            if (isOpen(new Vector2Int(x + 1, z))) AddWall(data, new Vector3(x1, 0f, z0), new Vector3(x1, 0f, z1), Vector3.right, height, uvScale, sideSubmesh);     // east side
+            if (isOpen(new Vector2Int(x, z - 1))) AddWall(data, new Vector3(x0, 0f, z0), new Vector3(x1, 0f, z0), Vector3.back, height, uvScale, sideSubmesh);      // south side
+            if (isOpen(new Vector2Int(x, z + 1))) AddWall(data, new Vector3(x0, 0f, z1), new Vector3(x1, 0f, z1), Vector3.forward, height, uvScale, sideSubmesh);   // north side
         }
-        data.Apply(mesh);
+    }
+
+    // every cell inside a rect, row by row from the bottom
+    static IEnumerable<Vector2Int> CellsIn(RectInt rect)
+    {
+        for (int y = rect.yMin; y < rect.yMax; y++)
+            for (int x = rect.xMin; x < rect.xMax; x++)
+                yield return new Vector2Int(x, y);
     }
 
     // empty cells next to any floor cell (diagonals too, so corners are filled)

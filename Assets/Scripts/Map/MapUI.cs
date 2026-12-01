@@ -153,6 +153,15 @@ public class MapUI : MonoBehaviour
         }
         map.showOverlay = GUILayout.Toggle(map.showOverlay, " Show minimap  [M]", MapStyle.Toggle, GUILayout.Height(26f));
 
+        // boxes come from the seed, so this only adds or removes them, the layout stays the same
+        bool cover = GUILayout.Toggle(map.buildCover, " Cover boxes", MapStyle.Toggle, GUILayout.Height(26f));
+        if (cover != map.buildCover)
+        {
+            map.buildCover = cover;
+            map.RebuildGeometry();
+        }
+        if (map.buildCover) DrawCoverSliders();
+
         // cycles greybox, all textures, wall textures and floor textures, then shows what the map ended up with
         if (GUILayout.Button($"Surfaces: {map.surfaceMode}", MapStyle.Button, GUILayout.Height(28f)))
         {
@@ -208,6 +217,26 @@ public class MapUI : MonoBehaviour
     // CONTROLS
 
     // whole-number slider, rounded so it snaps to integers
+    // box width range in cells, then low and tall heights as a share of the wall height
+    // rebuilds only when a value actually moved
+    void DrawCoverSliders()
+    {
+        var c = map.coverSize;
+        int minWidth = IntSlider("Box width min", c.minWidth, 1, 4);
+        int maxWidth = IntSlider("Box width max", c.maxWidth, 1, 4);
+        float low = FloatSlider("Low box height", c.lowHeight, 0.1f, 1f);
+        float tall = FloatSlider("Tall box height", c.tallHeight, 0.1f, 1f);
+        if (minWidth == c.minWidth && maxWidth == c.maxWidth && Mathf.Approximately(low, c.lowHeight) && Mathf.Approximately(tall, c.tallHeight))
+            return;
+
+        c.minWidth = minWidth;
+        c.maxWidth = maxWidth;
+        c.lowHeight = low;
+        c.tallHeight = tall;
+        c.Validate();
+        map.RebuildGeometry();
+    }
+
     int IntSlider(string label, int value, int min, int max)
     {
         return Mathf.RoundToInt(SliderRow(label, value, min, max, "0"));

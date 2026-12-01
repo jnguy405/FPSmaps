@@ -25,6 +25,7 @@ public static class MapStyle
     public static readonly Color Room = Hex("#2A3F5A");
     public static readonly Color Corridor = Hex("#1B2C42");
     public static readonly Color Player = Hex("#F5F8FC");
+    public static readonly Color Cover = Hex("#0E1622");      // cover boxes, dark like walls so they read as solid
     public static readonly Color Attacker = Hex("#FF7A59");   // coral
     public static readonly Color Defender = Hex("#4DA3FF");   // electric blue
     public static readonly Color Mid = Hex("#A78BFA");        // violet
@@ -179,7 +180,7 @@ public static class MapStyle
         GUI.color = old;
     }
 
-    // "#RRGGBB" to a color, with an optional alpha
+    // change a hex color string to a color, with an optional alpha
     static Color Hex(string hex, float alpha = 1f)
     {
         ColorUtility.TryParseHtmlString(hex, out var c);

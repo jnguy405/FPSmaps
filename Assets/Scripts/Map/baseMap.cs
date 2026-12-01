@@ -29,11 +29,16 @@ public class baseMap : MonoBehaviour
     public bool buildCeiling = false;
     [Tooltip("Solid-looking wall tops and outer faces, only visible from the designer view.")]
     public bool buildWallBlocks = true;
+    [Tooltip("Small to medium boxes scattered through rooms (not spawns) to break up long sight lines.")]
+    public bool buildCover = true;
+    public CoverSettings coverSize = new CoverSettings();
     [Tooltip("Texture repeats per world unit.")]
     public float uvScale = 0.5f;
     [Tooltip("Base materials every surface is copied from, so the map keeps their shader.")]
     public Material floorMaterial;
     public Material wallMaterial;
+    [Tooltip("Material for the cover boxes, used as it is. Plain orange if left empty.")]
+    public Material propMaterial;
     [Tooltip("How strongly spawn, mid and site floors are tinted with their role color.")]
     [Range(0f, 1f)] public float roleTint = 0.4f;
 
@@ -77,7 +82,10 @@ public class baseMap : MonoBehaviour
     float statusUntil;
     GUIStyle rightAligned;
 
-    Mesh floorMesh, wallMesh, ceilingMesh, wallBlockMesh;
+    Mesh floorMesh, wallMesh, ceilingMesh, wallBlockMesh, coverMesh;
+
+    // the cover boxes in the current build, empty when cover is off
+    List<CoverBox> cover = new List<CoverBox>();
     Material[] floorMaterials;      // tinted copies made at runtime, never saved
     Material wallTopMaterial;
     Material floorSource, wallSource;                        // the floor and wall this build uses
@@ -105,6 +113,7 @@ public class baseMap : MonoBehaviour
         DestroyMesh(ref wallMesh);
         DestroyMesh(ref ceilingMesh);
         DestroyMesh(ref wallBlockMesh);
+        DestroyMesh(ref coverMesh);
         DestroyMaterials();
     }
 
@@ -126,6 +135,7 @@ public class baseMap : MonoBehaviour
     void OnValidate()
     {
         settings.Validate();
+        coverSize.Validate();
 #if UNITY_EDITOR
         AssignDefaultMaterials();
         // Unity does not allow creating objects inside OnValidate, so rebuild on the next editor tick
@@ -147,6 +157,7 @@ public class baseMap : MonoBehaviour
     {
         if (floorMaterial == null) floorMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Floor.mat");
         if (wallMaterial == null) wallMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Wall.mat");
+        if (propMaterial == null) propMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Prop.mat");
     }
 #endif
 
@@ -263,6 +274,11 @@ public class baseMap : MonoBehaviour
         // all generated parts live under one child so they're easy to find, hide or replace
         var root = GetOrCreateChild(transform, GeneratedRootName);
         root.gameObject.SetActive(build3D);
+
+        // cover comes from the seed, so turning it on and off or changing wall height never moves a box,
+        // only their heights follow the walls (changing the width range does reshuffle them)
+        cover = build3D && buildCover ? CoverBoxes.Place(Plan, settings.corridorWidth, wallHeight, coverSize) : new List<CoverBox>();
+        overlayDirty = true;
         if (!build3D) return;
         RefreshMaterials();
 
@@ -289,6 +305,16 @@ public class baseMap : MonoBehaviour
             SetupPart(root, "Ceiling", ceilingMesh, new[] { wallSource }, true).SetActive(true);
         }
         else HidePart(root, "Ceiling");
+
+        // cover boxes keep their own color in every surface mode
+        // hidden when no box fit, since a collider can't use an empty mesh
+        if (cover.Count > 0)
+        {
+            var coverMaterial = propMaterial != null ? propMaterial : GreyboxMaterial(floorMaterial, CoverOrange);
+            MapMeshBuilder.BuildBoxes(cover, cellSize, uvScale, EnsureMesh(ref coverMesh, "Map Cover"));
+            SetupPart(root, "Cover", coverMesh, new[] { coverMaterial }, true).SetActive(true);
+        }
+        else HidePart(root, "Cover");
     }
 
     // floor submesh for every cell: corridors and plain rooms first, then rooms with a role on top
@@ -380,6 +406,9 @@ public class baseMap : MonoBehaviour
     // flat greybox colors, the same as the default floor and wall materials
     static readonly Color GreyboxFloor = new Color(0.45f, 0.45f, 0.48f);
     static readonly Color GreyboxWall = new Color(0.75f, 0.73f, 0.7f);
+
+    // the default Prop material's orange, for when none is assigned
+    static readonly Color CoverOrange = new Color(0.85f, 0.5f, 0.2f);
 
     // a copy of the template with its texture removed and a flat grey color,
     // so greybox stays grey even when other materials are assigned
@@ -577,6 +606,9 @@ public class baseMap : MonoBehaviour
         // repaint each room in its role color (rooms without a role keep the plain room color)
         for (int r = 0; r < Layout.rooms.Count; r++)
             PaintRect(pixels, w, Layout.rooms[r], RoomColorFor(r));
+
+        // cover boxes as dark blocks on top, so sight lines can be read off the minimap
+        foreach (var box in cover) PaintRect(pixels, w, box.rect, MapStyle.Cover);
 
         overlayTexture.SetPixels(pixels);
         overlayTexture.Apply();   // uploads the pixels to the GPU
