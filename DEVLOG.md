@@ -75,6 +75,7 @@ A dated history of FPSmaps, built from the commit log. Newest entries are at the
 - Surface modes reworked to **Greybox**, **AllTextures**, **WallTextures** and **FloorTextures**; Assigned and Fixed were removed, and so was the separate ceiling material
 - Footsteps with one clip slot per floor (greybox, gravel, sand, and each extra floor material), a random clip and slight pitch change per step, and a step on landing
 - Steps follow real distance walked (every 2 units, 2.6 when sprinting), so walking into a wall stays silent
+- Add randomized, parameterized boxes for LOS appeal throughout map
 
 ## Next
 
