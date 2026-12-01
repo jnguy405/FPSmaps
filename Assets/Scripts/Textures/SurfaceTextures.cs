@@ -3,14 +3,14 @@ using UnityEngine;
 
 // the numbers are fixed on purpose: the inspector stores kinds by number, and each texture's noise seed comes from it
 // new kinds take an unused number
-public enum SurfaceKind { Sandstone = 1, SandstoneTiles = 3 }
+public enum SurfaceKind { Sandstone = 1, SandstoneTiles = 3, Concrete = 4 }
 
 // Assigned: the floor and wall materials as they are, Fixed: the chosen noise textures,
 // RandomFromSeed: picked from the seed, together with any extra materials passed in
 public enum SurfaceMode { Assigned, Fixed, RandomFromSeed }
 
 // noise textures for map surfaces, drawn in code so they need no image files
-// sandstone tiles repeat every 2 world units at the default uvScale and chalky sandstone every 4,
+// sandstone tiles repeat every 2 world units at the default uvScale, chalky sandstone and concrete every 4,
 // each cached per kind and variant so rebuilding a map doesn't redraw it
 public static class SurfaceTextures
 {
@@ -27,22 +27,31 @@ public static class SurfaceTextures
         (Hex(0xC8, 0xA0, 0x60), Hex(0xEB, 0xD5, 0x9E)),   // golden
     };
 
-    // chalky plaster is drawn twice as big and spread over twice the area, so its flaked spots repeat less
+    // dusty concrete tones, a darker and lighter shade each, one per variant (wrapping around)
+    static readonly (Color dark, Color light)[] ConcreteTones =
+    {
+        (Hex(0x8C, 0x86, 0x7C), Hex(0xB4, 0xAE, 0xA3)),   // warm grey
+        (Hex(0x92, 0x88, 0x76), Hex(0xBC, 0xB1, 0x9C)),   // sandy grey
+        (Hex(0x84, 0x84, 0x80), Hex(0xAA, 0xAA, 0xA5)),   // neutral grey
+        (Hex(0x9A, 0x8E, 0x7A), Hex(0xC4, 0xB8, 0xA2)),   // dusty beige
+    };
+
+    // chalky plaster and concrete are drawn twice as big and spread over twice the area, so their blotches repeat less
     // while the detail stays as sharp as the tiles
-    public static int SizeOf(SurfaceKind kind) => kind == SurfaceKind.Sandstone ? 512 : 256;
+    public static int SizeOf(SurfaceKind kind) => kind == SurfaceKind.SandstoneTiles ? 256 : 512;
 
     // texture repeats per mesh UV unit, set on the material so larger textures cover more of the wall
     public static float TileScale(SurfaceKind kind) => 256f / SizeOf(kind);
 
     // which kinds suit floors and walls when picking at random
-    // no floor kinds yet: floors keep the plain assigned material until a ground texture is chosen
     // (the sandstone tiles read as wood planks from floor level, so they're only used when picked in Fixed mode)
-    public static readonly SurfaceKind[] FloorKinds = { };
+    public static readonly SurfaceKind[] FloorKinds = { SurfaceKind.Concrete };
     public static readonly SurfaceKind[] WallKinds = { SurfaceKind.Sandstone };
 
     static readonly Dictionary<(SurfaceKind, int), Texture2D> cache = new Dictionary<(SurfaceKind, int), Texture2D>();
 
-    public static string Name(SurfaceKind kind) => kind == SurfaceKind.Sandstone ? "Chalky sandstone" : "Sandstone tiles";
+    public static string Name(SurfaceKind kind) =>
+        kind == SurfaceKind.Sandstone ? "Chalky sandstone" : kind == SurfaceKind.Concrete ? "Concrete" : "Sandstone tiles";
 
     // the texture for a kind and variant, drawn the first time it's asked for
     public static Texture2D Get(SurfaceKind kind, int variant)
@@ -56,7 +65,9 @@ public static class SurfaceTextures
             for (int x = 0; x < size; x++)
             {
                 float u = (x + 0.5f) / size, v = (y + 0.5f) / size;
-                pixels[y * size + x] = kind == SurfaceKind.Sandstone ? ChalkySandstone(u, v, seed) : SandstoneTiles(u, v, seed);
+                pixels[y * size + x] = kind == SurfaceKind.Sandstone ? ChalkySandstone(u, v, seed)
+                    : kind == SurfaceKind.Concrete ? Concrete(u, v, seed)
+                    : SandstoneTiles(u, v, seed);
             }
         }
 
@@ -159,6 +170,29 @@ public static class SurfaceTextures
         float seamDist = Mathf.Min(Mathf.Min(fu, 1f - fu) / cols, Mathf.Min(fv, 1f - fv) / rows);
         float bevel = 0.86f + 0.14f * Mathf.SmoothStep(0f, 0.02f, seamDist);
         return Shade(c, (1f + grain * 0.25f + specks + slabShade) * bevel);
+    }
+
+    // plain poured concrete for floors, one seamless surface: soft mottling, a few faint stains,
+    // fine grain and aggregate specks
+    static Color Concrete(float u, float v, int seed)
+    {
+        int variant = seed % 1000;
+        var tone = ConcreteTones[variant % ConcreteTones.Length];
+
+        // broad, low contrast mottling so large floors don't look flat
+        float mottle = Noise.Fbm(u, v, 3, 4, seed + 1);
+        var c = Color.Lerp(tone.dark, tone.light, Mathf.SmoothStep(0.25f, 0.75f, mottle));
+
+        // a few soft darker stains where dirt and water have settled
+        float stain = Noise.Fbm(u, v, 2, 3, seed + 3);
+        float k = 1f - Mathf.SmoothStep(0.6f, 0.75f, stain) * 0.08f;
+
+        // fine grain, then scattered dark aggregate and light sand specks
+        float grain = Noise.Fbm(u, v, 128, 2, seed + 5) - 0.5f;
+        float speck = Noise.Value(u, v, 256, seed + 7);
+        k += grain * 0.1f;
+        k += speck > 0.92f ? -0.08f : speck < 0.05f ? 0.04f : 0f;
+        return Shade(c, k);
     }
 
     // HELPERS

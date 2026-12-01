@@ -647,8 +647,8 @@ MonoBehaviour:
   ceilingMaterial: {fileID: 2100000, guid: 27f920c178dbec147a774b8736230506, type: 2}
   roleTint: 0.4
   surfaceMode: 2
-  floorSurface: 0
-  wallSurface: 2
+  floorSurface: 4
+  wallSurface: 1
   extraFloorMaterials: []
   extraWallMaterials: []
   spawnPlayerInMap: 1

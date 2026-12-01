@@ -39,7 +39,7 @@ public class baseMap : MonoBehaviour
     [Header("Surfaces")]
     [Tooltip("Assigned: the materials above as they are. Fixed: the noise textures chosen below. Random: picked from the seed, together with any extra materials.")]
     public SurfaceMode surfaceMode = SurfaceMode.RandomFromSeed;
-    public SurfaceKind floorSurface = SurfaceKind.SandstoneTiles;
+    public SurfaceKind floorSurface = SurfaceKind.Concrete;
     public SurfaceKind wallSurface = SurfaceKind.Sandstone;
     [Tooltip("Your own materials, added to the random pick alongside the noise textures.")]
     public Material[] extraFloorMaterials;
