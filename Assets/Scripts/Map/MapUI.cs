@@ -33,7 +33,7 @@ public class MapUI : MonoBehaviour
     void Update()
     {
         var kb = Keyboard.current;
-        if (kb != null && kb.tabKey.wasPressedThisFrame) SetOpen(!open);
+        if (kb != null && kb.tabKey.wasPressedThisFrame && !PauseMenu.IsPaused) SetOpen(!open);
     }
 
     void SetOpen(bool value)
@@ -73,7 +73,8 @@ public class MapUI : MonoBehaviour
 
     void OnGUI()
     {
-        if (map.Plan == null) return;
+        // the HUD and panel would draw over the pause menu, so they hide while paused
+        if (map.Plan == null || PauseMenu.IsPaused) return;
         MapStyle.Ensure();
         DrawHud();
         if (!open) return;

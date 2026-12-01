@@ -203,6 +203,10 @@ public class baseMap : MonoBehaviour
         var kb = Keyboard.current;
         if (kb == null) return;
 
+        // Esc opens and closes the pause menu, and nothing else reacts while it's open
+        if (kb.escapeKey.wasPressedThisFrame) PauseMenu.Toggle();
+        if (PauseMenu.IsPaused) return;
+
         // while the panel is open, letters belong to its text field
         if (PanelOpen) return;
 
@@ -247,10 +251,10 @@ public class baseMap : MonoBehaviour
     public bool PanelOpen => ui != null && ui.IsOpen;
     public bool DesignerActive => designer != null && designer.IsActive;
 
-    // the player only gets the mouse and keyboard when no panel or designer view is using them
+    // the player only gets the mouse and keyboard when no pause menu, panel or designer view is using them
     public void RefreshPlayerInput()
     {
-        if (player != null) player.SetInputEnabled(!PanelOpen && !DesignerActive);
+        if (player != null) player.SetInputEnabled(!PauseMenu.IsPaused && !PanelOpen && !DesignerActive);
     }
 
     public void ToggleDesignerView()
@@ -659,7 +663,8 @@ public class baseMap : MonoBehaviour
 
     void OnGUI()
     {
-        if (!Application.isPlaying || !showOverlay || Layout == null) return;
+        // the minimap would draw over the pause menu, so it hides while paused
+        if (!Application.isPlaying || !showOverlay || Layout == null || PauseMenu.IsPaused) return;
         MapStyle.Ensure();
 
         // only rebuild the texture when the layout changed, not every frame

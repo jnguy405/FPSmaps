@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // basic FPS movement: WASD, Shift sprint, Space jump, mouse look
-// click to lock the cursor, Esc to release it
+// click to lock the cursor, Esc opens the pause menu (which releases it)
 [RequireComponent(typeof(CharacterController))]
 public class FirstPersonController : MonoBehaviour
 {
@@ -83,7 +83,7 @@ public class FirstPersonController : MonoBehaviour
             return;
         }
 
-        UpdateCursorLock(kb, mouse);
+        UpdateCursorLock(mouse);
 
         // only look around while the cursor is captured, so a free cursor can click the editor
         if (Cursor.lockState == CursorLockMode.Locked && mouse != null)
@@ -95,12 +95,11 @@ public class FirstPersonController : MonoBehaviour
             Teleport(spawnPosition, spawnRotation);
     }
 
-    void UpdateCursorLock(Keyboard kb, Mouse mouse)
+    // a left click recaptures the cursor if it got free (e.g. the editor took focus)
+    // Esc belongs to the pause menu, which frees the cursor itself through SetInputEnabled
+    void UpdateCursorLock(Mouse mouse)
     {
-        // Esc releases, a left click recaptures
-        if (kb != null && kb.escapeKey.wasPressedThisFrame)
-            SetCursorLocked(false);
-        else if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
             SetCursorLocked(true);
     }
 

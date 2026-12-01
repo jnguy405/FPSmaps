@@ -39,7 +39,7 @@ public class DesignerCamera : MonoBehaviour
     {
         // V would otherwise fire while typing a seed into the panel
         var kb = Keyboard.current;
-        if (kb == null || map.PanelOpen) return;
+        if (kb == null || map.PanelOpen || PauseMenu.IsPaused) return;
 
         if (kb.vKey.wasPressedThisFrame) SetActive(!active);
         if (!active) return;
