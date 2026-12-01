@@ -418,8 +418,122 @@ Transform:
   - {fileID: 1953163245}
   - {fileID: 1853622975}
   - {fileID: 120725920}
+  - {fileID: 1331306341}
   m_Father: {fileID: 1795271727}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1331306340
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1331306341}
+  - component: {fileID: 1331306344}
+  - component: {fileID: 1331306343}
+  - component: {fileID: 1331306342}
+  m_Layer: 0
+  m_Name: Cover
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1331306341
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1331306340}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 996345439}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!64 &1331306342
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1331306340}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 0}
+--- !u!23 &1331306343
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1331306340}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 75d0832b5b614844d9bdec29216a0756, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1331306344
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1331306340}
+  m_Mesh: {fileID: 0}
 --- !u!1 &1396862243
 GameObject:
   m_ObjectHideFlags: 0
@@ -623,7 +737,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5befd1f05bf58c24db0813d3eb060ee0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::baseMap
-  seed: 395818783
+  seed: 1842794647
   settings:
     width: 64
     height: 64
@@ -644,13 +758,23 @@ MonoBehaviour:
   wallHeight: 4
   buildCeiling: 0
   buildWallBlocks: 1
+  buildCover: 1
+  coverSize:
+    minWidth: 1
+    maxWidth: 3
+    lowHeight: 0.33333334
+    tallHeight: 0.6666667
+    minPerRoom: 1
+    maxPerRoom: 6
   uvScale: 0.5
   floorMaterial: {fileID: 2100000, guid: 98cf2139288551f4f9375b956bb894b2, type: 2}
   wallMaterial: {fileID: 2100000, guid: 27f920c178dbec147a774b8736230506, type: 2}
+  propMaterial: {fileID: 2100000, guid: 75d0832b5b614844d9bdec29216a0756, type: 2}
   roleTint: 0.4
   surfaceMode: 0
   extraFloors: []
   extraWallMaterials: []
+  spawnPlayerInMap: 1
   greyboxFootsteps:
   - {fileID: 8300000, guid: 6ad0cf00f050bee41a2dee098475dc78, type: 3}
   - {fileID: 8300000, guid: 7ca5a9710db4327439c9f8cb8204615e, type: 3}
@@ -666,7 +790,6 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 41b5781294b7da44ebaad3bd7be35926, type: 3}
   - {fileID: 8300000, guid: 475881e2fee063d47b0d1aee0dad3b3a, type: 3}
   - {fileID: 8300000, guid: 8bf91c27647502141bb5335b3069b330, type: 3}
-  spawnPlayerInMap: 1
   drawPartitions: 1
   drawRooms: 1
   drawCorridors: 1
