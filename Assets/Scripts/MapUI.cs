@@ -153,7 +153,7 @@ public class MapUI : MonoBehaviour
         }
         map.showOverlay = GUILayout.Toggle(map.showOverlay, " Show minimap  [M]", MapStyle.Toggle, GUILayout.Height(26f));
 
-        // cycles greybox, wall textures, floor textures and all textures, then shows what the map ended up with
+        // cycles greybox, all textures, wall textures and floor textures, then shows what the map ended up with
         if (GUILayout.Button($"Surfaces: {map.surfaceMode}", MapStyle.Button, GUILayout.Height(28f)))
         {
             map.surfaceMode = (SurfaceMode)(((int)map.surfaceMode + 1) % 4);

@@ -550,6 +550,9 @@ MonoBehaviour:
   mouseSensitivity: 0.1
   maxPitch: 85
   killHeight: -20
+  stepDistance: 2
+  sprintStepDistance: 2.6
+  footstepVolume: 0.6
 --- !u!143 &1575331293
 CharacterController:
   m_ObjectHideFlags: 0
@@ -620,7 +623,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5befd1f05bf58c24db0813d3eb060ee0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::baseMap
-  seed: 2028688587
+  seed: 395818783
   settings:
     width: 64
     height: 64
@@ -646,8 +649,23 @@ MonoBehaviour:
   wallMaterial: {fileID: 2100000, guid: 27f920c178dbec147a774b8736230506, type: 2}
   roleTint: 0.4
   surfaceMode: 0
-  extraFloorMaterials: []
+  extraFloors: []
   extraWallMaterials: []
+  greyboxFootsteps:
+  - {fileID: 8300000, guid: 6ad0cf00f050bee41a2dee098475dc78, type: 3}
+  - {fileID: 8300000, guid: 7ca5a9710db4327439c9f8cb8204615e, type: 3}
+  - {fileID: 8300000, guid: 14ae706fef2303e4cb71112dbd5d250b, type: 3}
+  - {fileID: 8300000, guid: b995bc1775ea83b4b8f861763e9a1424, type: 3}
+  gravelFootsteps:
+  - {fileID: 8300000, guid: 5461cae585b64f64089805f0d313bc84, type: 3}
+  - {fileID: 8300000, guid: 2b3fc7e56f2686b48b9445e48c7db2c9, type: 3}
+  - {fileID: 8300000, guid: 87d51f07abec0584d805bbe3708a7c71, type: 3}
+  - {fileID: 8300000, guid: 9f96c8d3fef6ab440bdc9bd4ad3d08fe, type: 3}
+  sandFootsteps:
+  - {fileID: 8300000, guid: 557e96b16076cb84285c90941906b44c, type: 3}
+  - {fileID: 8300000, guid: 41b5781294b7da44ebaad3bd7be35926, type: 3}
+  - {fileID: 8300000, guid: 475881e2fee063d47b0d1aee0dad3b3a, type: 3}
+  - {fileID: 8300000, guid: 8bf91c27647502141bb5335b3069b330, type: 3}
   spawnPlayerInMap: 1
   drawPartitions: 1
   drawRooms: 1
@@ -864,7 +882,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 98cf2139288551f4f9375b956bb894b2, type: 2}
+  - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}

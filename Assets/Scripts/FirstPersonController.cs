@@ -24,7 +24,18 @@ public class FirstPersonController : MonoBehaviour
     [Tooltip("Respawn at the start position if the player falls below this height.")]
     public float killHeight = -20f;
 
+    [Header("Footsteps")]
+    [Tooltip("Distance walked between steps. Clips come from the map's footstep slot for the current floor.")]
+    public float stepDistance = 2f;
+    [Tooltip("Distance between steps while sprinting, a longer stride.")]
+    public float sprintStepDistance = 2.6f;
+    [Range(0f, 1f)] public float footstepVolume = 0.6f;
+
     CharacterController controller;
+    AudioSource footstepSource;
+    baseMap map;
+    float stepTravel;   // distance walked since the last step
+    float airTime;      // time off the ground, so small drops like a spawn don't play a landing step
     Vector3 velocity;   // only y is used, horizontal speed comes straight from input each frame
     float pitch;        // camera up/down angle, kept separately so it can be clamped
     Vector3 spawnPosition;
@@ -45,11 +56,18 @@ public class FirstPersonController : MonoBehaviour
         // wherever the player starts is the default respawn point
         spawnPosition = transform.position;
         spawnRotation = transform.rotation;
+
+        // 2D source, your own footsteps sound the same wherever the camera faces
+        footstepSource = GetComponent<AudioSource>();
+        if (footstepSource == null) footstepSource = gameObject.AddComponent<AudioSource>();
+        footstepSource.playOnAwake = false;
+        footstepSource.spatialBlend = 0f;
     }
 
     void Start()
     {
         SetCursorLocked(true);
+        map = FindAnyObjectByType<baseMap>();
     }
 
     void Update()
@@ -147,6 +165,43 @@ public class FirstPersonController : MonoBehaviour
 
         // one Move call for walking and falling, so collisions are handled together
         controller.Move((horizontal + Vector3.up * velocity.y) * Time.deltaTime);
+        UpdateFootsteps(sprint);
+    }
+
+    // a step every stride of real ground movement (so walking into a wall is silent), and one on landing
+    void UpdateFootsteps(bool sprint)
+    {
+        if (!controller.isGrounded)
+        {
+            airTime += Time.deltaTime;
+            return;
+        }
+
+        if (airTime > 0.25f)
+        {
+            PlayFootstep();
+            stepTravel = 0f;
+        }
+        airTime = 0f;
+
+        var v = controller.velocity;
+        stepTravel += new Vector2(v.x, v.z).magnitude * Time.deltaTime;
+        if (stepTravel >= (sprint ? sprintStepDistance : stepDistance))
+        {
+            PlayFootstep();
+            stepTravel = 0f;
+        }
+    }
+
+    // a random clip from the current floor's slot, with a little pitch change so repeats don't stand out
+    void PlayFootstep()
+    {
+        var clips = map != null ? map.FootstepClips : null;
+        if (clips == null || clips.Length == 0) return;
+        var clip = clips[Random.Range(0, clips.Length)];
+        if (clip == null) return;
+        footstepSource.pitch = Random.Range(0.92f, 1.08f);
+        footstepSource.PlayOneShot(clip, footstepVolume);
     }
 
     // moves the player instantly (the CharacterController must be disabled to set position)
@@ -157,7 +212,10 @@ public class FirstPersonController : MonoBehaviour
         controller.enabled = true;
 
         // drop any fall speed so the player doesn't slam into the floor on arrival
+        // and skip the landing step, a teleport isn't a landing
         velocity = Vector3.zero;
+        airTime = 0f;
+        stepTravel = 0f;
     }
 
     // where killHeight respawns send the player

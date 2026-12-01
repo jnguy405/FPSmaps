@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -39,11 +40,18 @@ public class baseMap : MonoBehaviour
     [Header("Surfaces")]
     [Tooltip("Greybox: flat grey. Wall/Floor Textures: that surface gets a noise texture picked from the seed, the other stays greybox. All Textures: both do.")]
     public SurfaceMode surfaceMode = SurfaceMode.Greybox;
+    [Tooltip("Your own floor materials with their footsteps, added to the random pick alongside the noise textures.")]
+    public ExtraFloor[] extraFloors;
     [Tooltip("Your own materials, added to the random pick alongside the noise textures.")]
-    public Material[] extraFloorMaterials;
     public Material[] extraWallMaterials;
     [Tooltip("Move the player into the attacker spawn (or the first room) on Play and on a new seed.")]
     public bool spawnPlayerInMap = true;
+
+    [Header("Footsteps")]
+    [Tooltip("Clips for each floor, one is picked at random per step. Empty floors fall back to the greybox clips.")]
+    public AudioClip[] greyboxFootsteps;
+    [FormerlySerializedAs("concreteFootsteps")] public AudioClip[] gravelFootsteps;
+    public AudioClip[] sandFootsteps;
 
     [Header("Scene View (Gizmos)")]
     public bool drawPartitions = true;
@@ -77,6 +85,9 @@ public class baseMap : MonoBehaviour
 
     // what the current map is surfaced with, e.g. "Sandstone floor, Blue-grey concrete walls"
     public string SurfaceSummary { get; private set; } = "";
+
+    // footstep clips for the current floor, read by the player on every step
+    public AudioClip[] FootstepClips { get; private set; }
     FirstPersonController player;
     MapUI ui;
     DesignerCamera designer;
@@ -332,7 +343,9 @@ public class baseMap : MonoBehaviour
         // its own rng off the seed, so the pick is repeatable and never changes the layout
         // both picks are always drawn, so a surface's pick doesn't depend on the mode
         var rng = new System.Random(unchecked(seed ^ 0x5F7A3));
-        var floor = SurfaceChoice.Pick(rng, SurfaceTextures.FloorKinds, extraFloorMaterials);
+        var floorExtras = new Material[extraFloors?.Length ?? 0];
+        for (int i = 0; i < floorExtras.Length; i++) floorExtras[i] = extraFloors[i]?.material;
+        var floor = SurfaceChoice.Pick(rng, SurfaceTextures.FloorKinds, floorExtras);
         var wall = SurfaceChoice.Pick(rng, SurfaceTextures.WallKinds, extraWallMaterials);
 
         bool texturedFloor = surfaceMode == SurfaceMode.FloorTextures || surfaceMode == SurfaceMode.AllTextures;
@@ -341,6 +354,27 @@ public class baseMap : MonoBehaviour
         wallSource = texturedWalls ? SurfaceMaterial(wall, wallMaterial) : GreyboxMaterial(wallMaterial, GreyboxWall);
         SurfaceSummary = !texturedFloor && !texturedWalls ? "Greybox"
             : $"{(texturedFloor ? floor.Name : "Greybox")} floor, {(texturedWalls ? wall.Name : "greybox")} walls";
+
+        var steps = texturedFloor ? FootstepsFor(floor) : null;
+        FootstepClips = steps != null && steps.Length > 0 ? steps : greyboxFootsteps;
+    }
+
+    // the footstep slot that goes with a floor pick
+    AudioClip[] FootstepsFor(SurfaceChoice choice)
+    {
+        if (choice.plain) return null;
+        if (choice.material != null)
+        {
+            foreach (var extra in extraFloors)
+                if (extra != null && extra.material == choice.material) return extra.footsteps;
+            return null;
+        }
+        return choice.kind switch
+        {
+            SurfaceKind.Gravel => gravelFootsteps,
+            SurfaceKind.Sand => sandFootsteps,
+            _ => null
+        };
     }
 
     // flat greybox colors, the same as the default floor and wall materials
@@ -383,7 +417,7 @@ public class baseMap : MonoBehaviour
         foreach (var prop in new[] { "_BaseColor", "_Color" })
             if (m.HasProperty(prop)) m.SetColor(prop, Color.white);
 
-        // stone and concrete are matte
+        // stone, gravel and sand are matte
         if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.12f);
         generatedSurfaces.Add(m);
         return m;
