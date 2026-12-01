@@ -13,6 +13,7 @@ public static class MapStyle
     static readonly Color Pressed = Hex("#0E2E52");                    // pressed buttons, toggles while on
     static readonly Color Track = Hex("#1C2D44");                      // slider track
     public static readonly Color Accent = Hex("#4DA3FF");              // section headers, main button, focus
+    static readonly Color AccentHover = Hex("#73B7FF");                // lighter accent under the mouse
     public static readonly Color Ink = Hex("#DCE7F5");                 // main text
     public static readonly Color LabelInk = Hex("#7E93AD");            // small labels
     public static readonly Color Halo = Hex("#05080D", 0.8f);          // dark outline behind text over the 3D view
@@ -20,12 +21,13 @@ public static class MapStyle
     // MAP PALETTE
 
     // one bright color per role, apart in hue and lightness so they stay readable on the dark minimap
-    public static readonly Color MapBackground = Hex("#070B11", 0.95f);
-    public static readonly Color Partition = Hex("#1A2738");
-    public static readonly Color Room = Hex("#2A3F5A");
-    public static readonly Color Corridor = Hex("#1B2C42");
-    public static readonly Color Player = Hex("#F5F8FC");
-    public static readonly Color Cover = Hex("#0E1622");      // cover boxes, dark like walls so they read as solid
+    // the floor is kept well lighter than the background, so walls read as crisp edges
+    public static readonly Color MapBackground = Hex("#04070B", 0.95f);
+    public static readonly Color Partition = Hex("#142032");
+    public static readonly Color Room = Hex("#3D5A7D");
+    public static readonly Color Corridor = Hex("#283D56");
+    public static readonly Color Player = Hex("#FFFFFF");
+    public static readonly Color Cover = Hex("#04070B");      // cover boxes, as dark as the walls so they read as solid
     public static readonly Color Attacker = Hex("#FF7A59");   // coral
     public static readonly Color Defender = Hex("#4DA3FF");   // electric blue
     public static readonly Color Mid = Hex("#A78BFA");        // violet
@@ -98,7 +100,7 @@ public static class MapStyle
         AccentButton = new GUIStyle(Button)
         {
             normal = { background = Rounded(16, 16, 0, 3f, 1f, Accent, Accent), textColor = PanelColor },
-            hover = { background = Rounded(16, 16, 0, 3f, 1f, Hex("#73B7FF"), Hex("#73B7FF")), textColor = PanelColor },
+            hover = { background = Rounded(16, 16, 0, 3f, 1f, AccentHover, AccentHover), textColor = PanelColor },
             active = { background = boxPressed, textColor = Color.white }
         };
 
@@ -136,17 +138,17 @@ public static class MapStyle
             fixedWidth = 8,
             fixedHeight = 16,
             normal = { background = Rounded(8, 16, 1, 2f, 0f, Accent, Accent) },
-            hover = { background = Rounded(8, 16, 1, 2f, 0f, Hex("#73B7FF"), Hex("#73B7FF")) },
+            hover = { background = Rounded(8, 16, 1, 2f, 0f, AccentHover, AccentHover) },
             active = { background = Rounded(8, 16, 1, 2f, 0f, Color.white, Color.white) }
         };
 
-        // dark text, since role labels sit on the bright role colors
+        // light text, drawn with a dark halo so role labels read on every role color and on the edges around them
         MapLabel = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
-            fontSize = 11,
+            fontSize = 12,
             fontStyle = FontStyle.Bold,
-            normal = { textColor = MapBackground }
+            normal = { textColor = Color.white }
         };
         Area = new GUIStyle(GUI.skin.label)
         {

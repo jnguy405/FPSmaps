@@ -607,9 +607,14 @@ public class baseMap : MonoBehaviour
             else if (Layout.cells[i] == CellType.Corridor) pixels[i] = MapStyle.Corridor;
         }
 
-        // repaint each room in its role color (rooms without a role keep the plain room color)
+        // repaint each room in its role color (rooms without a role keep the plain room color),
+        // with a darker edge so a room stands apart from the hallways running into it
         for (int r = 0; r < Layout.rooms.Count; r++)
-            PaintRect(pixels, w, Layout.rooms[r], RoomColorFor(r));
+        {
+            var color = RoomColorFor(r);
+            PaintRect(pixels, w, Layout.rooms[r], color);
+            PaintOutline(pixels, w, Layout.rooms[r], Color.Lerp(color, Color.black, 0.35f));
+        }
 
         // cover boxes as dark blocks on top, so sight lines can be read off the minimap
         foreach (var box in cover) PaintRect(pixels, w, box.rect, MapStyle.Cover);
@@ -747,7 +752,7 @@ public class baseMap : MonoBehaviour
             if (label == null) continue;
 
             var p = CellToMinimap(mapRect, scale, Layout.rooms[r].center);
-            GUI.Label(new Rect(p.x - 16f, p.y - 10f, 32f, 20f), label, MapStyle.MapLabel);
+            MapStyle.HaloLabel(new Rect(p.x - 16f, p.y - 10f, 32f, 20f), label, MapStyle.MapLabel);
         }
     }
 
