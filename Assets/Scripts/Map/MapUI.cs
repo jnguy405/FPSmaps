@@ -16,6 +16,7 @@ public class MapUI : MonoBehaviour
     Vector2 panelScroll;
     bool open;
     bool rebuildPending;   // a view slider moved, rebuilt once the mouse lets go
+    float pendingUiScale = MapStyle.UserScale;   // the UI scale slider's value until the mouse lets go
 
     public bool IsOpen => open;
 
@@ -77,11 +78,12 @@ public class MapUI : MonoBehaviour
         // the HUD and panel would draw over the pause menu, so they hide while paused
         if (map.Plan == null || PauseMenu.IsPaused) return;
         MapStyle.Ensure();
+        MapStyle.ApplyScale();
         DrawHud();
         if (!open) return;
 
         // the whole panel scrolls, so it still fits on short screens
-        GUILayout.BeginArea(new Rect(16f, 16f, panelWidth, Screen.height - 32f), MapStyle.PanelBox);
+        GUILayout.BeginArea(new Rect(16f, 16f, panelWidth, MapStyle.Height - 32f), MapStyle.PanelBox);
         panelScroll = GUILayout.BeginScrollView(panelScroll);
         GUILayout.Label("Map Generator", MapStyle.Title);
         GUILayout.Label("Changes apply when you press Generate", MapStyle.Small);
@@ -163,6 +165,11 @@ public class MapUI : MonoBehaviour
         }
         map.showOverlay = GUILayout.Toggle(map.showOverlay, " Show minimap  [M]", MapStyle.Toggle, GUILayout.Height(26f));
 
+        // only applied on release, rescaling mid-drag would move the slider out from under the mouse
+        float uiScale = FloatSlider("UI scale", pendingUiScale, 0.75f, 2f);
+        pendingUiScale = uiScale;
+        if (GUIUtility.hotControl == 0) MapStyle.UserScale = pendingUiScale;
+
         // boxes come from the seed, so this only adds or removes them, the layout stays the same
         bool cover = GUILayout.Toggle(map.buildCover, " Cover boxes", MapStyle.Toggle, GUILayout.Height(26f));
         if (cover != map.buildCover)
@@ -203,14 +210,14 @@ public class MapUI : MonoBehaviour
             string hint = map.DesignerActive
                 ? "Designer view: WASD pan   Q/E rotate   scroll zoom   right-drag orbit   F frame   V exit"
                 : "[Tab] map generator   [V] designer view";
-            MapStyle.HaloLabel(new Rect(16f, Screen.height - 30f, Screen.width - 32f, 20f), hint, MapStyle.Small);
+            MapStyle.HaloLabel(new Rect(16f, MapStyle.Height - 30f, MapStyle.Width - 32f, 20f), hint, MapStyle.Small);
         }
     }
 
     // small light dot with a dark rim, so it reads against light walls and dark floors alike
     static void DrawCrosshair()
     {
-        float cx = Screen.width / 2f, cy = Screen.height / 2f;
+        float cx = MapStyle.Width / 2f, cy = MapStyle.Height / 2f;
         MapStyle.Fill(new Rect(cx - 3f, cy - 3f, 6f, 6f), MapStyle.Halo);
         MapStyle.Fill(new Rect(cx - 2f, cy - 2f, 4f, 4f), MapStyle.Ink);
     }
@@ -221,7 +228,7 @@ public class MapUI : MonoBehaviour
         if (player == null) return;
         string area = map.AreaNameAt(player.transform.position);
         if (area == null) return;
-        MapStyle.HaloLabel(new Rect(0f, Screen.height - 76f, Screen.width, 32f), area, MapStyle.Area);
+        MapStyle.HaloLabel(new Rect(0f, MapStyle.Height - 76f, MapStyle.Width, 32f), area, MapStyle.Area);
     }
 
     // CONTROLS

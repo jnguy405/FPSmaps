@@ -688,6 +688,7 @@ public class baseMap : MonoBehaviour
         // the minimap would draw over the pause menu, so it hides while paused
         if (!Application.isPlaying || !showOverlay || Layout == null || PauseMenu.IsPaused) return;
         MapStyle.Ensure();
+        MapStyle.ApplyScale();
 
         // only rebuild the texture when the layout changed, not every frame
         if (overlayDirty || overlayTexture == null) RebuildOverlayTexture();
@@ -696,7 +697,7 @@ public class baseMap : MonoBehaviour
         float scale = overlaySize / (float)Mathf.Max(Layout.width, Layout.height);
         float w = Layout.width * scale, h = Layout.height * scale;
         const float margin = 16f, frame = 6f;
-        var mapRect = new Rect(Screen.width - w - margin, margin, w, h);
+        var mapRect = new Rect(MapStyle.Width - w - margin, margin, w, h);
         GUI.Box(new Rect(mapRect.x - frame, mapRect.y - frame, w + frame * 2f, h + frame * 2f), GUIContent.none, MapStyle.PanelBox);
 
         GUI.DrawTexture(mapRect, overlayTexture);

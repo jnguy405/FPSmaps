@@ -46,6 +46,23 @@ public static class MapStyle
         }
     }
 
+    // SCALE
+
+    // the HUD is laid out for a 1080p screen and scaled to fit the real one, times the panel's UI scale slider
+    const float ReferenceHeight = 1080f;
+    public static float UserScale = 1f;
+    public static float Scale => Mathf.Max(0.5f, Screen.height / ReferenceHeight * UserScale);
+
+    // screen size in scaled units, use these instead of Screen.width/height when drawing
+    public static float Width => Screen.width / Scale;
+    public static float Height => Screen.height / Scale;
+
+    // every OnGUI calls this before drawing, IMGUI turns mouse positions back through the matrix too
+    public static void ApplyScale()
+    {
+        GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
+    }
+
     // STYLES
 
     public static GUIStyle PanelBox, Title, Header, Label, Small, OkLabel;
