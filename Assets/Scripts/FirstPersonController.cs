@@ -42,6 +42,17 @@ public class FirstPersonController : MonoBehaviour
     Quaternion spawnRotation;
     bool inputEnabled = true;   // off while a menu has the mouse
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // clicking to lock the pointer briefly blurs the browser tab, and by default the Input System
+    // disables the keyboard on focus loss and never turns it back on, so keep devices running regardless
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void KeepInputOnFocusLoss()
+    {
+        Application.runInBackground = true;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+    }
+#endif
+
     void Awake()
     {
         controller = GetComponent<CharacterController>();
