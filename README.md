@@ -79,10 +79,6 @@ A seeded procedural map generator for first-person tactical shooter levels, buil
 | `Assets/Scripts/DesignerCamera.cs` | Overhead orbit camera for viewing the whole map |
 | `Assets/Editor/FPSmapsEditor.cs` | Inspector buttons, Play mode seed keeper, test scene builder |
 
-## Future Plans
-
-- WebGL build published on itch.io
-- Desktop build that exports a map as a zip (OBJ meshes, textures and a seed file)
 ## References
 
 ### Game References
