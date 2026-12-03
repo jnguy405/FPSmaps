@@ -94,6 +94,7 @@ A seeded procedural map generator for first-person tactical shooter levels, buil
 - [Procedural Content Generation in Games, Shaker, Togelius & Nelson (Ch. 3 covers BSP dungeons)](https://www.pcgbook.com/)
 - [Cardamone, Yannakakis, Togelius & Lanzi, "Evolving Interesting Maps for a First Person Shooter" (2011)](https://doi.org/10.1007/978-3-642-20525-5_7)
 - [Introduction to Breadth-First Search and Pathfinding (Red Blob Games)](https://www.redblobgames.com/pathfinding/a-star/introduction.html): room distances and reachability
+- [Fowler–Noll–Vo hash (FNV-1a)](http://www.isthe.com/chongo/tech/comp/fnv/index.html): layout hash for the determinism check
 
 ### Procedural Textures
 
@@ -102,10 +103,14 @@ A seeded procedural map generator for first-person tactical shooter levels, buil
 - [Inigo Quilez, Domain Warping](https://iquilezles.org/articles/warp/): plaster swirls
 - [Inigo Quilez, 2D Distance Functions](https://iquilezles.org/articles/distfunctions2d/): rounded UI boxes
 - The Book of Shaders: [Noise](https://thebookofshaders.com/11/) and [Cellular Noise](https://thebookofshaders.com/12/)
+- [Chris Wellons, "Prospecting for Hash Functions" (2018)](https://nullprogram.com/blog/2018/07/31/): lowbias32 finalizer used in the noise lattice hash
+- [xxHash (Yann Collet)](https://github.com/Cyan4973/xxHash): mixing primes used in the noise lattice hash
 
 ### Unity / Tech
 
 - [CharacterController](https://docs.unity3d.com/ScriptReference/CharacterController.html)
+- [CharacterController.Move](https://docs.unity3d.com/ScriptReference/CharacterController.Move.html): jump velocity and gravity
+- [Brackeys, "First Person Movement in Unity - FPS Controller" (2019)](https://www.youtube.com/watch?v=_QajrabyTJc): ground snap and jump height pattern
 - [Mesh](https://docs.unity3d.com/ScriptReference/Mesh.html): generated geometry
 - [Texture2D.SetPixels32](https://docs.unity3d.com/ScriptReference/Texture2D.SetPixels32.html)
 - [IMGUI](https://docs.unity3d.com/Manual/GUIScriptingGuide.html): HUD and generator panel
