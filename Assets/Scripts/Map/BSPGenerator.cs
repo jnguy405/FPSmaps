@@ -430,6 +430,10 @@ public static class BSPGenerator
         return true;
     }
 
+    // AI-assisted (Claude), hallway routing fix (BestRoute and RouteScore)
+    // prompt: "My BSP L-shaped corridors cut through other rooms and run alongside each other. How can I route them cleanly?"
+    // response: generate several candidate routes (Z shapes for facing doors, both L bends otherwise) and keep the
+    // lowest-scoring one, penalizing segments that enter other rooms or touch existing hallways
     // best of the candidate routes between two doors:
     // doors facing each other across a gap get a Z shape, trying every position for its middle leg,
     // anything else gets an L shape, preferring the one that leaves room a straight out of its wall

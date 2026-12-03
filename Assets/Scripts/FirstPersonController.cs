@@ -42,9 +42,14 @@ public class FirstPersonController : MonoBehaviour
     Quaternion spawnRotation;
     bool inputEnabled = true;   // off while a menu has the mouse
 
+// AI-assisted (Claude), WebGL input softlock fix
+// prompt: "In my Unity WebGL build, WASD stops working after I click to lock the cursor. Why, and how do I fix it?"
+// response: pointer lock blurs the tab and the Input System disables the keyboard on focus loss, so set
+// backgroundBehavior to IgnoreFocus and runInBackground before the scene loads
+// clicking to lock the pointer briefly blurs the browser tab, and by default the Input System
+// disables the keyboard on focus loss and never turns it back on, so keep devices running regardless
+
 #if UNITY_WEBGL && !UNITY_EDITOR
-    // clicking to lock the pointer briefly blurs the browser tab, and by default the Input System
-    // disables the keyboard on focus loss and never turns it back on, so keep devices running regardless
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void KeepInputOnFocusLoss()
     {

@@ -36,6 +36,10 @@ public static partial class MapConstraintSolver
 
     // SOLVE
 
+    // AI-assisted (Claude), solver retry fix
+    // prompt: "Some seeds fail my map constraints. How do I retry without breaking determinism for that seed?"
+    // response: retry with seeds derived from the original by a fixed formula (seed + attempt * prime), and keep
+    // the attempt with the fewest failures as a fallback so a map always shows
     // tries the seed, then derived seeds, until one meets every constraint
     // falls back to the closest attempt so there is always a map to show
     public static MapPlan Solve(int seed, BSPSettings settings, MapConstraints c)

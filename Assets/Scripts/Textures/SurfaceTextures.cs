@@ -98,6 +98,10 @@ public static class SurfaceTextures
         return Store(kind, variant, pixels);
     }
 
+    // AI-assisted (Claude), WebGL texture stall fix (also the Parallel.For / WebGL split in Get above)
+    // prompt: "My procedural textures freeze the WebGL build when generating a new map. How can I draw them without stalling?"
+    // response: WebGL has no threads, so draw rows on one thread there, and preload every texture in a coroutine
+    // that yields after a few ms per frame, starting from the title screen so the cache is ready
     // draws all the textures ahead of time so a new map doesn't freeze while it waits for one
     // runs as a coroutine and stops for the frame after about 4ms of work
     public static IEnumerator PreloadTextures()

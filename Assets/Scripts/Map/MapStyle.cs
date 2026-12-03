@@ -48,6 +48,10 @@ public static class MapStyle
 
     // SCALE
 
+    // AI-assisted (Claude), UI scaling for builds
+    // prompt: "My IMGUI panel looks tiny on high-res screens in builds. How do I scale OnGUI to the screen size?"
+    // response: lay out for a reference resolution, scale with GUI.matrix at the start of every OnGUI,
+    // and use the scaled width/height instead of Screen.width/height (mouse input is transformed automatically)
     // the HUD is laid out for a 1080p screen and scaled to fit the real one, times the panel's UI scale slider
     const float ReferenceHeight = 1080f;
     public static float UserScale = 1f;

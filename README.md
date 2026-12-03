@@ -144,3 +144,16 @@ A seeded procedural map generator for first-person tactical shooter levels, buil
 - [CMPM147 Room Graph Generator](https://github.com/jnguy405/CMPM147-RoomGraphGenerator)
 - [Wave Function Collapse](https://github.com/jnguy405/WaveFunctionCollapse)
 - [CMPM146 P5 Mario](https://github.com/jnguy405/CMPM146-P5-Mario)
+- [CMPM123 Negamax Chess](https://github.com/jnguy405/CMPM123-NegamaxChess): earlier IMGUI work the HUD and generator panel build on
+
+## Generative AI Use
+
+Claude (Anthropic) assisted with the fixes below. Each spot has a comment above it in the code giving the prompt and a short summary of the response.
+
+- **Build fixes**
+  - WebGL keyboard softlock after pointer lock: `FirstPersonController.cs`
+  - WebGL texture stalls (single-threaded drawing and a frame-budgeted preload): `SurfaceTextures.cs`
+  - UI scaling for builds: `MapStyle.cs`
+- **Hallway solving**
+  - Hallway route scoring (`BestRoute` and `RouteScore`): `BSPGenerator.cs`
+  - Constraint solver retries with derived seeds: `MapConstraintSolver.cs`
