@@ -148,7 +148,7 @@ A seeded procedural map generator for first-person tactical shooter levels, buil
 
 ## Generative AI Use
 
-Claude (Anthropic) assisted with the fixes below. Each spot has a comment above it in the code giving the prompt and a short summary of the response.
+Claude (Anthropic) assisted with the fixes below. Each spot has a comment above it in the code giving the prompt and a short summary of the response. Conversations.json files are available in the attached zip file.
 
 - **Build fixes**
   - WebGL keyboard softlock after pointer lock: `FirstPersonController.cs`
