@@ -1,4 +1,4 @@
-# FPSmaps
+# [FPSmaps](https://ilyjenalee.itch.io/fps-maps)
 
 A seeded procedural map generator for first-person tactical shooter levels, built in Unity for CMPM 169. Maps are laid out with binary space partitioning (BSP), given attack/defense roles by a constraint solver (spawns, mid and bomb sites), and built as walkable 3D geometry with noise-generated textures, cover boxes and footstep audio. The same seed always gives the same map.
 
