@@ -83,3 +83,63 @@ A seeded procedural map generator for first-person tactical shooter levels, buil
 
 - WebGL build published on itch.io
 - Desktop build that exports a map as a zip (OBJ meshes, textures and a seed file)
+## References
+
+### Game References
+
+- [Why is de_dust2's level design so popular? (Game Developer)](https://www.gamedeveloper.com/design/why-is-de_dust2-s-level-design-so-popular-)
+- [Dust II (Wikipedia)](https://en.wikipedia.org/wiki/Dust_II)
+- [Good FPS Map Design (Critical Points)](https://critpoints.net/2018/02/18/good-fps-map-design/)
+- [Roguelike Tutorial, Chapter 25 (Bracket Productions)](https://bfnightly.bracketproductions.com/chapter_25.html)
+
+### Map Generation
+
+- [Basic BSP Dungeon Generation (RogueBasin)](http://www.roguebasin.com/index.php/Basic_BSP_Dungeon_generation)
+- [Procedural Content Generation in Games, Shaker, Togelius & Nelson (Ch. 3 covers BSP dungeons)](https://www.pcgbook.com/)
+- [Cardamone, Yannakakis, Togelius & Lanzi, "Evolving Interesting Maps for a First Person Shooter" (2011)](https://doi.org/10.1007/978-3-642-20525-5_7)
+- [Introduction to Breadth-First Search and Pathfinding (Red Blob Games)](https://www.redblobgames.com/pathfinding/a-star/introduction.html): room distances and reachability
+
+### Procedural Textures
+
+- [Steven Worley, "A Cellular Texture Basis Function" (SIGGRAPH 1996)](https://doi.org/10.1145/237170.237267): Worley noise
+- [Inigo Quilez, fBM](https://iquilezles.org/articles/fbm/): layered noise
+- [Inigo Quilez, Domain Warping](https://iquilezles.org/articles/warp/): plaster swirls
+- [Inigo Quilez, 2D Distance Functions](https://iquilezles.org/articles/distfunctions2d/): rounded UI boxes
+- The Book of Shaders: [Noise](https://thebookofshaders.com/11/) and [Cellular Noise](https://thebookofshaders.com/12/)
+
+### Unity / Tech
+
+- [CharacterController](https://docs.unity3d.com/ScriptReference/CharacterController.html)
+- [Mesh](https://docs.unity3d.com/ScriptReference/Mesh.html): generated geometry
+- [Texture2D.SetPixels32](https://docs.unity3d.com/ScriptReference/Texture2D.SetPixels32.html)
+- [IMGUI](https://docs.unity3d.com/Manual/GUIScriptingGuide.html): HUD and generator panel
+- [GUI.matrix](https://docs.unity3d.com/ScriptReference/GUI-matrix.html): UI scaling
+- [Cursor.lockState](https://docs.unity3d.com/ScriptReference/Cursor-lockState.html)
+- [Input System](https://docs.unity3d.com/Packages/com.unity.inputsystem@latest): Background Behavior setting for the web keyboard fix
+- [Unity Web / WebGL Builds](https://docs.unity3d.com/Manual/webgl.html)
+- [Pointer Lock API (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_Lock_API)
+- [Parallel.For (.NET)](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.parallel.for): desktop texture drawing
+- [Creating a Billboard Plane](https://docs.unity3d.com/Manual/Example-CreatingaBillboardPlane.html)
+- [Mathf.PerlinNoise](https://docs.unity3d.com/ScriptReference/Mathf.PerlinNoise.html)
+- [ProBuilder](https://docs.unity3d.com/Packages/com.unity.probuilder@6.1/manual/index.html)
+
+### Assets
+
+- [Footsteps - Essentials (Unity Asset Store)](https://assetstore.unity.com/packages/audio/sound-fx/foley/footsteps-essentials-189879)
+- [SkySeries Freebie (Unity Asset Store)](https://assetstore.unity.com/packages/2d/textures-materials/sky/skyseries-freebie-103633)
+- [Prototype Textures (Kenney)](https://kenney-assets.itch.io/prototype-textures)
+
+### Related Works
+
+- [arXiv 2605.30570](https://arxiv.org/html/2605.30570v1)
+- [ScienceDirect S1875952116300027](https://www.sciencedirect.com/science/article/abs/pii/S1875952116300027)
+- [arXiv 2412.07766](https://arxiv.org/html/2412.07766v1)
+- [Arena HQ (Timothé Garenaux)](https://timothe-garenaux.com/arena-hq)
+- [YouTube video](https://www.youtube.com/watch?v=Qk-eypkfsrg)
+
+### My Related Work
+
+- [CMPM147 Spawn Generator](https://github.com/jnguy405/CMPM147-SpawnGenerator)
+- [CMPM147 Room Graph Generator](https://github.com/jnguy405/CMPM147-RoomGraphGenerator)
+- [Wave Function Collapse](https://github.com/jnguy405/WaveFunctionCollapse)
+- [CMPM146 P5 Mario](https://github.com/jnguy405/CMPM146-P5-Mario)
